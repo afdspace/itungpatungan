@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Diskon Patungan (Dinamis)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .person-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        input.name {
+            flex: 1;
+        }
+        input.total {
+            flex: 2;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .button-group button {
+            background-color: #7f8c8d;
+            font-size: 14px;
+        }
+        .button-group button:hover {
+            background-color: #6c7a7b;
+        }
+        #results {
+            margin-top: 25px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+        #results h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        #summary {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        #summary strong {
+            color: #e74c3c;
+        }
+        .person-result {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .person-result:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Kalkulator Diskon Patungan 🧾</h1>
+    
+    <div id="people-container">
+        </div>
+
+    <div class="button-group">
+        <button onclick="removePerson()">➖ Kurangi Orang</button>
+        <button onclick="addPerson()">➕ Tambah Orang</button>
+    </div>
+
+    <div class="input-group">
+        <label for="shipping">Biaya Pengiriman (Rp)</label>
+        <input type="number" id="shipping" placeholder="Contoh: 14000">
+    </div>
+
+    <div class="input-group">
+        <label for="discount">Total Diskon (Rp)</label>
+        <input type="number" id="discount" placeholder="Contoh: 55000">
+    </div>
+
+    <button onclick="calculate()">Hitung Sekarang 🧮</button>
+
+    <div id="results" style="display:none;">
+        <h2>Hasil Perhitungan</h2>
+        <div id="summary"></div>
+        <div id="breakdown"></div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('people-container');
+
+    // Fungsi untuk menambah satu baris input orang
+    function addPerson() {
+        const personCount = container.children.length;
+        const personDiv = document.createElement('div');
+        personDiv.className = 'person-input';
+        personDiv.innerHTML = `
+            <input type="text" class="name" placeholder="Nama Orang ${personCount + 1}">
+            <input type="number" class="total" placeholder="Total Belanja (Rp)">
+        `;
+        container.appendChild(personDiv);
+    }
+
+    // Fungsi untuk menghapus satu baris input orang
+    function removePerson() {
+        if (container.children.length > 1) { // Minimal harus ada 1 orang
+            container.removeChild(container.lastChild);
+        } else {
+            alert('Minimal harus ada satu orang.');
+        }
+    }
+
+    // Fungsi untuk inisialisasi, membuat 2 baris input saat halaman pertama kali dibuka
+    function initializeInputs() {
+        addPerson();
+        addPerson();
+    }
+    
+    // Panggil fungsi inisialisasi saat halaman dimuat
+    window.onload = initializeInputs;
+
+    // Fungsi kalkulasi utama
+    function calculate() {
+        const peopleInputs = document.querySelectorAll('.person-input');
+        const people = [];
+        let subtotalBarang = 0;
+
+        peopleInputs.forEach((input, index) => {
+            const name = input.querySelector('.name').value.trim() || `Orang ${index + 1}`;
+            const total = parseFloat(input.querySelector('.total').value) || 0;
+            if (total > 0) {
+                people.push({ name, total });
+                subtotalBarang += total;
+            }
+        });
+
+        if (people.length === 0 || subtotalBarang <= 0) {
+            alert('Masukkan total belanja yang valid.');
+            return;
+        }
+
+        const shipping = parseFloat(document.getElementById('shipping').value) || 0;
+        const totalDiscount = parseFloat(document.getElementById('discount').value) || 0;
+
+        const totalAsli = subtotalBarang + shipping;
+        
+        if (totalAsli <= 0) {
+            alert('Total belanja asli tidak boleh nol atau negatif.');
+            return;
+        }
+        
+        const totalBayarAkhir = totalAsli - totalDiscount;
+        const discountPercentage = (totalDiscount / totalAsli) * 100;
+
+        const resultsDiv = document.getElementById('results');
+        const summaryDiv = document.getElementById('summary');
+        const breakdownDiv = document.getElementById('breakdown');
+
+        summaryDiv.innerHTML = `Total Diskon: <strong>${discountPercentage.toFixed(2)}%</strong>`;
+        breakdownDiv.innerHTML = '';
+
+        const shippingPerPerson = shipping / people.length;
+
+        people.forEach(person => {
+            const tagihanSebelumDiskon = person.total + shippingPerPerson;
+            const bayarAkhir = (tagihanSebelumDiskon / totalAsli) * totalBayarAkhir;
+            
+            const resultElement = document.createElement('div');
+            resultElement.className = 'person-result';
+            resultElement.innerHTML = `
+                <span>${person.name}</span>
+                <span>Rp ${Math.round(bayarAkhir).toLocaleString('id-ID')}</span>
+            `;
+            breakdownDiv.appendChild(resultElement);
+        });
+
+        resultsDiv.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
